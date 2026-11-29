@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADAPT · Alisa Fukuda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a student's research notebook, confident and plain, marked up with a yellow highlighter
+   IDEA: the site is the X-ray: every section highlights what informed what
+   PICTURE: the working prototype on the Prototype tab; her own research boards on Visual research
+   COLOUR and TYPE: white and ink, highlighter yellow #ffe14d; group bands borrow her board colours; Archivo 800 + Lato
+   LAYOUT: sticky tab row, one view at a time, bands full width, text under 70 characters */
+:root{color-scheme:light;--ink:#111;--mut:#555;--line:#e2e2dc;--hl:#ffe14d;--hl2:#fff3a8;--bg:#fff}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,8vw,84px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+h3{font-size:21px;font-weight:800}
+a{color:inherit}
+mark{background:linear-gradient(transparent 38%,var(--hl) 38%,var(--hl) 92%,transparent 92%);color:inherit;padding:0 2px}
+p{margin:0 0 14px;max-width:68ch}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+nav{position:sticky;top:0;z-index:20;background:#111;color:#fff}
+nav .wrap{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav b{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.02em;margin-right:auto}
+nav b span{background:var(--hl);color:#111;padding:0 6px;border-radius:3px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{color:#ddd;text-decoration:none;font-size:15px;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
+.tabs a:hover{color:#fff;background:#2a2a2a}
+.tabs a[aria-current=page]{background:var(--hl);color:#111;font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+section.view{display:none}section.view.on{display:block}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:8px;border:2px solid #111;background:#111;color:#fff;font:700 16px Lato,sans-serif;text-decoration:none;cursor:pointer}
+.btn.alt{background:#fff;color:#111}
+.kicker{font-size:15px;color:var(--mut);margin-bottom:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:clamp(19px,2.2vw,23px);line-height:1.5;margin:18px 0 22px}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px}
+.mini{border:2px solid #111;border-radius:12px;overflow:hidden;background:#fff}
+.mini .bar{background:#1d3fc4;color:#fff;padding:12px 16px;font:800 18px Archivo,sans-serif}
+.mini .bar small{display:block;font:400 12px Lato,sans-serif;color:#dfe5ff;margin-bottom:2px}
+.mini .bar.y{background:var(--hl);color:#111}.mini .bar.y small{color:#5a4a00}
+.mini .pg{display:grid;grid-template-columns:44px 1fr}
+.mini .nv{background:#2f3e4a;display:flex;flex-direction:column;gap:12px;padding:12px 0;align-items:center}
+.mini .nv i{width:20px;height:20px;border:2px solid #fff;border-radius:4px;display:block}
+.mini .nv.hl{background:#fff3a8;box-shadow:inset 0 0 0 3px var(--hl)}.mini .nv.hl i{border-color:#111}
+.mini .ct{padding:14px 16px;font-size:14px}
+.mini .ct .g{color:#ddd;font-size:11px}
+.mini .ct .row{display:flex;gap:8px;margin-top:10px}.mini .ct .row span{flex:1;height:34px;border:1px solid var(--line);border-radius:6px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:22px}
+.map a{display:block;text-decoration:none;border:1.5px solid #111;border-radius:12px;padding:14px 16px;background:#fff}
+.map a:hover{background:var(--hl2)}
+.map .from{font-size:14px;color:var(--mut)}
+.map .to{font:800 18px/1.2 Archivo,sans-serif;margin-top:4px}
+.frame{border:2px solid #111;border-radius:12px;overflow:hidden;background:#fff}
+.frame iframe{display:block;width:100%;height:min(88vh,980px);border:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0 22px}
+.step{border-top:4px solid #111;padding-top:10px}.step b{display:block;font:800 18px Archivo,sans-serif;margin-bottom:4px}
+.step p{font-size:15px}
+.q{font:800 clamp(22px,3vw,32px)/1.2 Archivo,sans-serif;max-width:34ch;margin:10px 0 0}
+.grp{border-radius:16px;padding:clamp(18px,3vw,32px);margin:22px 0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.grp figure{margin:0}
+.grp img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid rgba(0,0,0,.12);cursor:zoom-in;background:#fff}
+.grp figcaption{font-size:13px;color:#444;margin-top:6px}
+.grp .no{font:800 14px Archivo,sans-serif;letter-spacing:.04em}
+.grp h3{font-size:clamp(22px,2.6vw,28px);margin:4px 0 10px}
+.grp .took{font-size:16px}
+.into{background:#fff;border:1.5px solid #111;border-radius:10px;padding:12px 14px;margin-top:10px}
+.into .t{font:800 13px Archivo,sans-serif;letter-spacing:.04em;margin-bottom:4px}
+.into ul{margin:0;padding-left:18px;font-size:15px}.into li{margin:4px 0}
+.into li b{background:var(--hl);padding:0 3px}
+.part{font-size:clamp(22px,3vw,30px);margin:40px 0 8px;padding-top:18px;border-top:3px solid #111}
+.fill{background:#fff;border:2px dashed #c9a800;padding:1px 8px;border-radius:4px}
+.paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 16px}
+.paths img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}
+.qtext{max-width:760px}
+.part.sub{font-size:clamp(20px,2.6vw,26px);border-top:0;padding-top:0;margin-top:28px}
+.grp2{border-radius:16px;padding:clamp(16px,3vw,28px);margin:18px 0}
+.grp2>h3{font-size:clamp(22px,2.6vw,28px);margin:2px 0 14px}
+.grp2 .no{font:800 13px Archivo,sans-serif;letter-spacing:.04em}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,28px)}
+.side{font:800 14px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.pc{margin:0;background:#fff;border-radius:10px;padding:8px;border:1px solid rgba(0,0,0,.1);display:flex;flex-direction:column}
+.pc.two{grid-column:span 2}
+.pi{display:flex;gap:6px;height:170px;background:#fff}
+.pi img{flex:1;min-width:0;height:100%;object-fit:contain;cursor:zoom-in;border-radius:4px}
+.pc figcaption{font-size:14px;line-height:1.4;margin-top:8px;color:#222}
+.pn{display:block;font-size:13px;color:#555;margin-top:6px;font-style:italic}
+.grp2 .into{margin-top:16px;max-width:760px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.pc.two{grid-column:auto}.pi{height:140px}}
+.c-paths{background:#f3f3f1}.c-physical{background:#eefce5}.c-digital{background:#f4ead0}.c-classroom{background:#f7cfd0}.c-learning{background:#f9d6d6}.c-designed{background:#e2e2f8}.c-after{background:#fdfbe0}
+.tl{position:relative;margin-top:22px}
+.ver{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+.ver .v{font:800 34px/1 Archivo,sans-serif}.ver .v small{display:block;font:400 13px Lato,sans-serif;color:var(--mut);margin-top:6px}
+.ver h3{margin-bottom:6px}
+.ver .why{font-size:15px;color:#333;border-left:4px solid var(--hl);padding-left:12px;margin-top:8px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{font-size:15px;border:1.5px solid #111;border-radius:8px;padding:8px 12px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.links a:hover{background:var(--hl2)}
+.wf{margin:12px 0;max-width:640px}.wf img{width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;display:block}
+.goals{margin:8px 0 0;padding-left:20px;font-size:16px}.goals li{margin:4px 0}
+.ver .v{font-size:28px}
+.ph{border:2px dashed #bbb;border-radius:10px;padding:14px;font-size:14px;color:var(--mut);margin-top:10px;max-width:520px}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:0 10px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.fb .arrow{font:800 24px Archivo,sans-serif;text-align:center;padding-top:2px}
+.fb .heard{font-size:17px}.fb .did{font-size:16px}
+.fb .who{font:800 12px Archivo,sans-serif;letter-spacing:.05em;color:var(--mut);display:block;margin-bottom:2px}
+.fbh{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;font:800 14px Archivo,sans-serif;margin-top:18px}
+.essay{max-width:70ch}
+.essay p{font-size:18px;line-height:1.7}
+.essay h3{margin:28px 0 10px}
+.essay .open{font-size:21px;line-height:1.55}
+.src{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.src article{padding:18px 0;border-top:1px solid var(--line)}
+.src .cite{font-size:15px;color:var(--mut);margin:2px 0 8px}
+.src .used{font-size:15px;background:var(--hl2);display:inline-block;padding:4px 10px;border-radius:6px;margin-top:4px}
+footer{border-top:2px solid #111;padding:20px max(5vw,16px);font-size:14px;color:var(--mut)}
+#lb{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);padding:24px;align-items:center;justify-content:center}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+#lb button{position:absolute;top:12px;right:12px;font-size:16px;padding:10px 16px;border-radius:8px;border:0;background:#fff;cursor:pointer;min-height:44px}
+@media(max-width:860px){.hero,.grp{grid-template-columns:1fr}}
+@media(max-width:600px){.ver{grid-template-columns:1fr;gap:4px}.fb,.fbh{grid-template-columns:1fr}.fb .arrow{text-align:left}.fbh span:nth-child(2){display:none}nav b{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* gallery restyle */
+.grp2{background:none!important;border-radius:0;border-top:4px solid #111;padding:20px 0 6px;margin:30px 0 10px}
+.cols>div:first-child{border-right:1px solid #111;padding-right:clamp(14px,2.5vw,28px)}
+.side{border-bottom:0;padding-bottom:0;margin-bottom:12px;font-size:13px;color:#555}
+.gal{display:block;columns:170px;column-gap:16px}
+.pc{display:block;break-inside:avoid;margin:0 0 20px;padding:0;background:none;border:0;border-radius:0}
+.pc.two{grid-column:auto}
+.pi{display:grid;gap:6px;height:auto;background:none}
+.pi img{width:100%;height:auto;display:block;object-fit:initial;border-radius:6px;cursor:zoom-in;transition:opacity .2s}
+.pi img:hover{opacity:.88}
+.pc figcaption{font-size:14px;line-height:1.4;margin-top:8px;color:#222}
+.pn{font-size:13px}
+.grp2 .into,.qtext .into{background:var(--hl);border:0;border-radius:10px;padding:14px 16px}
+.grp2 .into li b{background:#fff;}
+@media(max-width:760px){.cols>div:first-child{border-right:0;padding-right:0;border-bottom:1px solid #111;padding-bottom:8px}.gal{columns:2 140px}}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.shots.one{grid-template-columns:1fr}.shots img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
+.ver .v{font-size:24px}
+@media(max-width:600px){.shots{grid-template-columns:1fr}}
+.src article{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.sfig{margin:0}.sfig img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:#fff}
+@media(max-width:600px){.src article{grid-template-columns:1fr}.sfig{max-width:320px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <b><span>ADAPT</span> Alisa Fukuda</b>
+    <div class="tabs" role="list">
+      <a href="#overview" role="listitem">Overview</a>
+      <a href="#sources" role="listitem">Sources</a>
+      <a href="#essay" role="listitem">Essay</a>
+      <a href="#research" role="listitem">Visual research</a>
+      <a href="#prototype" role="listitem">Prototype</a>
+      <a href="#process" role="listitem">Process</a>
+    </div>
+  </div>
+</nav>
+
+<section class="view" id="v-overview">
+  <div class="band"><div class="wrap hero">
+    <div>
+      <div class="kicker">Parts of Speech · Final project · Alisa Fukuda</div>
+      <h1>Interfaces <mark>assume</mark>. People should be able to <mark>adapt</mark>.</h1>
+      <p class="lede">Every interface makes assumptions about the people using it: that they know what an icon means, can read light gray text, can click a tiny button, or can finish before a timer runs out. When those assumptions miss, the person has to work around the design. ADAPT is an action a person takes in the middle of a task to reshape the one part that doesn't fit, visibly and reversibly, while the goal stays the same.</p>
+      <div class="acts"><a class="btn" href="#prototype">Try the prototype</a><a class="btn alt" href="#research">See the research behind it</a></div>
+    </div>
+    <div class="mini" aria-hidden="true">
+      <div class="bar"><small>Your task · Round 1 of 5</small>Open the Calendar.</div>
+      <div class="bar y"><small>What the page assumed</small>That you know what each icon means.</div>
+      <div class="pg"><div class="nv hl"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="ct"><b>ELA grade 3 · Room 204</b><div class="g">Nov 23 · Update: Chapter 3 summary is now due today at 3:00 PM.</div><div class="row"><span></span><span></span><span></span></div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="v-sources">
+  <div class="band"><div class="wrap">
+    <div class="kicker">Sources</div>
+    <h2>Sources and what I took from each</h2>
+    <div class="src" style="margin-top:18px">
+      <article><figure class="sfig"><img src="img/r/src-mackay.webp" alt="Figure 1 from Mackay 1991: decision process for customizing software" loading="lazy"></figure><div><h3>Triggers and Barriers to Customizing Software</h3><div class="cite">Mackay, W. E. (1991). <i>Proceedings of CHI '91</i>, 153–160.</div>
+        <p>A four-month study of 51 software users found that most people rarely customize their tools, even when customization is available. Lack of time and difficulty were the main barriers. When people did customize, it was usually to fix an annoyance or keep a familiar way of working, and they often shared their customizations with coworkers.</p>
+        <span class="used">In ADAPT: questions appear mid-task instead of in settings, and adaptations stay with you from round to round.</span></div></article>
+      <article><figure class="sfig"><img src="img/r/src-hurst.webp" alt="Figure 2 from Hurst and Tobias 2011: homemade miniature wheelchairs, 1972" loading="lazy"></figure><div><h3>Empowering Individuals with Do-It-Yourself Assistive Technology</h3><div class="cite">Hurst, A., &amp; Tobias, J. (2011). <i>Proceedings of ASSETS '11</i>, 11–18.</div>
+        <p>A large share of purchased assistive technology ends up unused because it doesn't fit the person's actual needs. Through case studies of people building and modifying their own devices, the authors argue that letting users make and adapt their own tools leads to better fit and longer use.</p>
+        <span class="used">In ADAPT: the person decides. The page only asks.</span></div></article>
+      <article><figure class="sfig"><img src="img/r/src-wobbrock.webp" alt="Figure 4 from Wobbrock et al. 2018: user abilities and a system's ability assumptions" loading="lazy"></figure><div><h3>Ability-Based Design</h3><div class="cite">Wobbrock, J. O., Gajos, K. Z., Kane, S. K., &amp; Vanderheiden, G. C. (2018). <i>Communications of the ACM, 61</i>(6), 62–71.</div>
+        <p>Every interactive system carries hidden "ability assumptions" about how its users see, move, and think. The authors argue that designers should focus on what people can do rather than what they can't, and that systems, not users, should be responsible for adapting. Changes should stay transparent so people can inspect, override, or undo them.</p>
+        <span class="used">In ADAPT: the Assumption X-ray, Undo, and "Show original."</span></div></article>
+      <article><figure class="sfig"><img src="img/r/src-xbox.webp" alt="Xbox console, standard controller, and Xbox Adaptive Controller" loading="lazy"></figure><div><h3>The Making of the Xbox Adaptive Controller</h3><div class="cite">Johnson, B., &amp; Muston-Firsch, E. (2019). Game Developers Conference, San Francisco.</div>
+        <p>The co-inventor of the Xbox Adaptive Controller and a rehabilitation therapist from Craig Hospital describe how Microsoft built a controller for gamers with limited mobility. The controller acts as a hub that people plug their own switches and buttons into. Building it required the team to challenge their assumptions about who controllers are designed for.</p>
+        <span class="used">In ADAPT: adapt the way in, not the game. The task stays the same.</span></div></article>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="v-essay">
+  <div class="band"><div class="wrap essay">
+    <div class="kicker">Essay</div>
+    <h2>Interfaces assume. ADAPT moves the work into the interface.</h2>
+<p style="margin-top:22px">When I was a teacher, I encountered curricula that assumed students had the prior knowledge and skills to complete activities. For one writing unit, my third graders were asked to read a chapter of a folktale and retell it in four sentences. The lesson expected them to read complex text and vocabulary, pick out key events, and summarize them, all by themselves. Ten of my 26 students had learning disabilities affecting their reading, writing, and focus. Many were also multilingual learners.</p>
+    <p>So I adapted the lesson. For a student reading two grade levels below, I built storyboards with a box for each key event, sentence stems beneath (First, Then, Next, In the End), and a frame listing what a summary needs: characters, setting, events in order. Each took at least an hour, rebuilt for every summarizing lesson. When the curriculum's assumption failed, the adapting happened outside the material, by hand, by me.</p>
+    <p>Everyday interfaces assume the same. Wobbrock et al. (2018) argue that every interactive system carries hidden assumptions about its users' abilities, and that responsibility for access should shift from the person to the system. When those assumptions miss, the cost is concrete: Hurst and Tobias (2011) report that 35% or more of purchased assistive technology goes unused.</p>
+    <p>My students' tools carried assumptions too. Their speech-to-text tool assumed a quiet room and a user fluent enough to fix its errors. In a class of 26, it caught other voices, and my students couldn't edit their work independently.</p>
+    <p>Platforms with customization tools exist, but Mackay (1991) found that most users rarely customize, because time spent customizing is time not spent working. Instead, they work around the system with cheat sheets, and when they do customize, they share setups with coworkers. Hurst and Tobias (2011) show people building their own assistive technology, often with better fit than off-the-shelf products. The Xbox Adaptive Controller works as a hub for players' own switches, adapting the input without replacing the game (Johnson &amp; Muston-Firsch, 2019).</p>
+    <h3>Who adapts</h3>
+    <p>The research splits on who should adapt. Wobbrock et al. want systems that sense and adjust to people automatically, while insisting people can inspect, override, or undo those changes. Hurst and Tobias favor tools people make themselves, and Mackay shows that customization tucked into separate settings goes unused. None of them offers an action a person takes mid-task, on the exact part that doesn't fit, and all focus on physical, motor, and sensory access.</p>
+    <p>My best accommodations came from knowing a student and adjusting to what worked and what didn't. That is cognitive and instructional fit: how fast someone reads, how long they can attend, how much they can hold in mind. Interfaces assume these things too. I argue one verb can address both kinds of mismatch.</p>
+    <p>I propose ADAPT: a person-initiated action that reshapes one part of an interface in place, during the task, visibly and reversibly. It happens where the mismatch is, not in a settings menu or a separate "accessible version," answering Mackay's finding that customizing competes with work. The original stays and every change can be undone, following Wobbrock et al.'s call for transparency.</p>
+    <p>ADAPT is not customizing, which offers only options designers anticipated, or personalizing, which the system often decides for you. It keeps what a good accommodation protects, the original standard, but moves the work into the interface itself.</p>
+    <p>My prototype applies ADAPT to a course home page in two parts. First, you complete five short, timed tasks as a student, such as finding a due date in faint gray text or opening Grades from a hover-only menu. The page watches for struggle: wrong clicks, long hovers, near misses. After each task, it highlights the part that got in the way, names its assumption, and asks whether to adapt it. Changes happen in place, can be undone, and never change the task. Then, as the designer, you run an Assumption X-ray and decide for each assumption: fix it for everyone, let students adapt, or keep it because it is what students are learning.</p>
+    <p>ADAPT has a risk: every adaptation is another decision, and too many can add the cognitive load they were meant to remove. So the page asks one question at a time, and the designer can fix the most common barriers once, for everyone. Still, if adapting lived in the interface, my hour of prep per lesson could have been a few changes my student could make, see, and undo themselves.</p>
+  </div></div>
+</section>
+
+<section class="view" id="v-research">
+  <div class="band"><div class="wrap">
+    <div class="kicker">Visual research</div>
+    <h2>How can digital adaptations become quick fixes?</h2>
+    <div class="paths" id="research-question"><img src="img/r/q-paths-1.webp" alt="Illustration 1 of people taking different paths toward the same place" loading="lazy"><img src="img/r/q-paths-2.webp" alt="Illustration 2 of people taking different paths toward the same place" loading="lazy"><img src="img/r/q-paths-3.webp" alt="Illustration 3 of people taking different paths toward the same place" loading="lazy"><img src="img/r/q-paths-4.webp" alt="Illustration 4 of people taking different paths toward the same place" loading="lazy"></div>
+    <div class="qtext">
+      <p class="took" style="font-size:18px">Physical adaptations tend to be quick fixes, while digital ones have to be designed into systems. I wanted digital adaptations to work more like the physical ones: made by the person, in the moment, on the part that doesn't fit. Different paths can lead to the same destination.</p>
+    </div>
+
+    <h3 class="part">My Visual Research Process</h3>
+    <p>I started by exploring the difference between <mark>adjust</mark> and <mark>adapt</mark>. I collected adjustments first, then three kinds of adaptations. Within each group, I compared examples from the physical world with examples from technology.</p>
+
+    <h3 class="part sub">Part 1 · Adjustments</h3>
+    <p>I found adjustments in both the physical and the digital world. Adjustments are not as dramatic; there’s subtlety to them, and maybe I’m the only one who sees the adjustment.</p>
+    <div class="grp2 c-physical" id="research-physical"><h3>Physical and digital adjustments</h3><div class="cols"><div><div class="side">Physical</div><div class="gal"><figure class="pc"><div class="pi"><img src="img/r/adj-physical-belt.webp" alt="Belts with holes the whole way around" loading="lazy"></div><figcaption>Belt with loops the whole way around</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/adj-physical-frame.webp" alt="Hands straightening a picture frame on a wall" loading="lazy"></div><figcaption>Adjusting a frame</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/adj-physical-glasses.webp" alt="Hands adjusting the fit of glasses" loading="lazy"></div><figcaption>Adjusting the fit of glasses</figcaption></figure></div></div><div><div class="side">Digital</div><div class="gal"><figure class="pc"><div class="pi"><img src="img/r/adj-digital-sliders.webp" alt="Volume and range sliders" loading="lazy"></div><figcaption>Sliders to adjust sound and brightness</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/adj-digital-variable-font.webp" alt="Grid of letter n across width and weight axes" loading="lazy"></div><figcaption>Adjustable fonts: axes for weight and width</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/adj-digital-chatbot.webp" alt="Illustration of a person using an AI chatbot" loading="lazy"></div><figcaption>AI chatbot controls like "make it shorter," "simpler," or "regenerate"</figcaption></figure></div></div></div></div>
+    <div class="grp2 c-classroom" id="research-classroom"><h3>Classroom adjustments</h3><div class="gal"><figure class="pc"><div class="pi"><img src="img/r/adj-class-extended-time.webp" alt="Illustration of a hand holding a stopwatch" loading="lazy"></div><figcaption>Extended time on assignments</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/adj-class-accommodation.webp" alt="Graphic: an accommodation changes access; a modification changes expectations" loading="lazy"></div><figcaption>Accommodation vs. modification. An accommodation changes how a student accesses the same content (adjust); a modification changes what is taught (adapt).<span class="pn">Usually, as special educators, we focus on accommodations, less on modifications, unless truly needed.</span></figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/adj-class-scaffolds.webp" alt="Illustration of a girl climbing stairs with gaps" loading="lazy"></div><figcaption>Gradually removing scaffolds</figcaption></figure></div></div>
+
+    <h3 class="part sub">Part 2 · Adaptations</h3>
+    <p><b>Three kinds of adaptations:</b> Adapted for learning, Adaptations integrated into the design, and Adaptations made to an existing design.</p>
+    <div class="grp2 c-learning" id="research-learning"><div class="no">ADAPTATIONS · 1</div><h3>Adapted for learning</h3><div class="cols"><div><div class="side">Physical</div><div class="gal"><figure class="pc two"><div class="pi"><img src="img/r/learning-pencil-grips.webp" alt="Colorful pencil grips" loading="lazy"><img src="img/r/learning-slant-board.webp" alt="A slant board" loading="lazy"></div><figcaption>Pencil grips and slant boards adapt the way a user can grip and write, giving them more control.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/learning-visual-schedule.webp" alt="A daily visual schedule with picture cards" loading="lazy"></div><figcaption>Visual schedule: a clear view of what to expect. On websites, this can look like an outline, progress bar, or headings.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/learning-sentence-starters.webp" alt="Sentence starters written on chart paper" loading="lazy"></div><figcaption>Sentence starters give structure for expressing ideas, like the follow-up options an AI chatbot offers.</figcaption></figure></div></div><div><div class="side">Technology</div><div class="gal"><figure class="pc"><div class="pi"><img src="img/r/learning-tts.webp" alt="Text-to-speech icon" loading="lazy"></div><figcaption>Text-to-speech supports reading, and works on materials outside school too.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/learning-at-examples.webp" alt="Chart of no, low, and high tech assistive technology" loading="lazy"></div><figcaption>Examples of assistive tech. High tech: text-to-speech, speech recognition, word processors.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/learning-newsela.webp" alt="Annotated Newsela article page" loading="lazy"></div><figcaption>Leveled text on Newsela: teachers and students pick a reading level. Same content, different readability.</figcaption></figure></div></div></div><div class="into"><div class="t">IN THE PROTOTYPE</div><ul><li>Like leveled text, the announcement becomes <b>larger and darker</b> without changing what it says.</li><li>Like a visual schedule, a <b>progress bar and one task at a time</b> show what's next.</li></ul></div></div>
+    <div class="grp2 c-designed" id="research-designed"><div class="no">ADAPTATIONS · 2 · CLOSEST TO MY ARGUMENT</div><h3>Adaptations integrated into the design</h3><div class="cols"><div><div class="side">Physical</div><div class="gal"><figure class="pc"><div class="pi"><img src="img/r/designed-desk.webp" alt="Adjustable standing desk" loading="lazy"></div><figcaption>Adjustable desk: fits different heights</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/designed-car-seat.webp" alt="Car seat adjustment buttons" loading="lazy"></div><figcaption>Car seat adjustment buttons</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/designed-oxo.webp" alt="OXO Good Grips peelers" loading="lazy"></div><figcaption>OXO Good Grips: soft, non-slip handles and ergonomic shapes. Universal design.</figcaption></figure></div></div><div><div class="side">Digital</div><div class="gal"><figure class="pc"><div class="pi"><img src="img/r/designed-captions.webp" alt="Closed captions icon" loading="lazy"></div><figcaption>Captions: toggle on or off, sometimes with custom size and color. AI can now generate them for videos.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/designed-dark-mode.webp" alt="Phone display settings with dark mode" loading="lazy"></div><figcaption>Dark mode and Night Shift: built into websites and phones for visual comfort and contrast.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/designed-read-order.webp" alt="PDF editor showing reading order" loading="lazy"></div><figcaption>Read order settings help screen reader users hear a document in the intended order. The creator has to set it first.</figcaption></figure></div></div></div><div class="into"><div class="t">IN THE PROTOTYPE</div><ul><li>Adaptations change <b>the page itself</b>, not a separate accessible version.</li><li>The designer view's <b>"Fix for everyone"</b> builds a change in ahead of time.</li><li>The designer <b>decides first</b>, like setting read order, and students meet the result.</li></ul></div></div>
+    <div class="grp2 c-after" id="research-after"><div class="no">ADAPTATIONS · 3</div><h3>Adaptations made to an existing design</h3><div class="cols"><div><div class="side">Physical</div><div class="gal"><figure class="pc two"><div class="pi"><img src="img/r/after-desire-paths-campus.webp" alt="Campus before and after paving its desire paths" loading="lazy"><img src="img/r/after-desire-paths-walkway.webp" alt="A curving paved walkway" loading="lazy"></div><figcaption>Desire paths: designers watch how people walk through a space, then build the paths there.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/after-remotes.webp" alt="Two remote controls with buttons taped over" loading="lazy"></div><figcaption>Remote controls taped over to support young children, people with low vision, and others.</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/after-wobbly-table.webp" alt="Folded paper under a table leg" loading="lazy"></div><figcaption>Quick fix: folded paper under a wobbly table leg.</figcaption></figure></div></div><div><div class="side">Digital</div><div class="gal"><figure class="pc two"><div class="pi"><img src="img/r/after-adblock.webp" alt="AdBlock logo" loading="lazy"><img src="img/r/after-grammarly.webp" alt="Grammarly logo" loading="lazy"></div><figcaption>Plug-ins and extensions</figcaption></figure><figure class="pc"><div class="pi"><img src="img/r/after-shortcuts.webp" alt="macOS keyboard shortcuts sheet" loading="lazy"></div><figcaption>Keyboard shortcuts</figcaption></figure></div></div></div><div class="into"><div class="t">IN THE PROTOTYPE</div><ul><li>The page <b>watches for struggle</b>: wrong clicks, long hovers, near misses, zooming.</li><li>The designer's <b>"Where students got stuck"</b> view is a desire-path map of the page.</li><li>"Let students adapt" works like a plug-in: a layer on the page that never removes the original.</li></ul></div></div>
+
+  </div></div>
+</section>
+
+<section class="view" id="v-prototype">
+  <div class="band"><div class="wrap">
+    <div class="kicker">Working prototype</div>
+    <h2>Try it as a student, then as the designer</h2>
+    <div class="steps">
+      <div class="step"><b>1 · Student</b><p>Five timed tasks on a course page. After each one, the page highlights what it assumed and asks if you want that part changed.</p></div>
+      <div class="step"><b>2 · Designer</b><p>Run the Assumption X-ray on the same page. Click each assumption and decide: fix it for everyone, let students adapt, or keep it.</p></div>
+      <div class="step"><b>3 · Preview</b><p>Play the rounds again under your own design and compare it with what you chose as a student.</p></div>
+    </div>
+    <div class="frame"><iframe src="prototype.html" title="ADAPT working prototype" loading="lazy"></iframe></div>
+    <div class="links" style="margin-top:14px"><a href="prototype.html" target="_blank" rel="noopener">Open the prototype on its own</a></div>
+    <p class="kicker" style="margin-top:10px">Presenting: turn on "What the page notices" in the prototype's toolbar to show the signals live.</p>
+  </div></div>
+</section>
+
+<section class="view" id="v-process">
+  <div class="band"><div class="wrap">
+    <div class="kicker">Process</div>
+    <h2>Other Builds and Versions</h2>
+    <div class="tl">
+      <div class="ver"><div class="v">Draft<small>Wireframe</small></div><div>
+        <h3>First sketch: an Assumption X-ray beside the page</h3>
+        <p>A side panel lists what the page assumes and ways to adapt it, next to the course page before and after.</p>
+        <figure class="wf"><img src="img/r/wireframe.webp" alt="Wireframe: an Assumption X-ray panel listing assumptions and ways to adapt, beside two versions of a course assignments page" loading="lazy"></figure>
+        <ul class="goals"><li>Emphasis on quick, easy-to-access adaptations, so time spent customizing doesn't take too long.</li><li>Assumptions labeled clearly, to raise awareness of how interfaces often assume user needs without us realizing it.</li></ul></div></div>
+      <div class="ver"><div class="v">Round 1<small>Figma Make</small></div><div>
+        <h3>First builds: adjusting a reading passage and a photo frame</h3>
+        <p>A reading passage with two levels of change: Adjust (text size and contrast) and Adapt (reading level, highlights, and key words). And a wall of frames where one hangs crooked, to test what an everyday physical adjustment feels like on screen.</p>
+        <div class="shots"><img src="img/r/r1-reading.webp" alt="Reading passage How Bees Make Honey with Adjust and Adapt tabs, text size slider, and contrast toggle" loading="lazy"><img src="img/r/r1-frame.webp" alt="Illustrated wall with three frames, the middle one crooked, above a bench" loading="lazy"></div>
+        <div class="links"><a href="https://www.figma.com/make/ZpYEAp2da7m59kkYbff6zT/Interactive-Reading-Adaptation?t=R1lR2UX4tO2ugTDU-1" target="_blank" rel="noopener">Interactive reading adaptation</a><a href="https://www.figma.com/make/V5vX2ZvrEEyw37oF7P9HjH/Adjust---Photo-Frame?t=Si2tE9NSOcSuA0y9-1" target="_blank" rel="noopener">Adjust: photo frame</a></div></div></div>
+      <div class="ver"><div class="v">Round 2<small>X-ray builds</small></div><div>
+        <h3>The Assumption X-ray on two everyday interfaces</h3>
+        <p>A course home page and a ticket checkout. The X-ray labels what each part assumes. Clicking a label adapts that part in place, clicking again undoes it, and Reset returns to the original.</p>
+        <div class="shots one"><img src="img/r/r2-course.webp" alt="Course home page with yellow Assumes labels on the icons, announcement, modules, and to-do list" loading="lazy"><img src="img/r/r2-box-office.webp" alt="Ticket seat map with yellow Assumes labels on the seats, timer, fees, and seat legend" loading="lazy"></div>
+        <div class="links"><a href="https://alisafukuda.github.io/adapt/course-page.html" target="_blank" rel="noopener">Course page X-ray</a><a href="https://alisafukuda.github.io/adapt/box-office.html" target="_blank" rel="noopener">Box office X-ray</a></div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<footer><div class="wrap">ADAPT · Alisa Fukuda · Parts of Speech, Fall 2026. Research boards collect images from the web; source links are on each board.</div></footer>
+
+<div id="lb" role="dialog" aria-label="Enlarged image"><button id="lbx">Close</button><img alt=""></div>
+
+<script>
+{
+const views=['overview','sources','essay','research','prototype','process'];
+function show(){
+ let h=(location.hash||'#overview').slice(1),target=null;
+ if(h.startsWith('research-')){target=h;h='research'}
+ if(!views.includes(h))h='overview';
+ views.forEach(v=>document.getElementById('v-'+v).classList.toggle('on',v===h));
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(target){const t=document.getElementById(target);if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),30)}else window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);show();
+const lb=document.getElementById('lb'),li=lb.querySelector('img');
+document.querySelectorAll('.pi img,.paths img,.wf img,.shots img,.sfig img').forEach(img=>img.addEventListener('click',()=>{li.src=img.src;li.alt=img.alt;lb.classList.add('on');document.getElementById('lbx').focus()}));
+const close=()=>lb.classList.remove('on');
+document.getElementById('lbx').onclick=close;lb.addEventListener('click',e=>{if(e.target===lb)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+}
+</script>
+</body>
+</html>

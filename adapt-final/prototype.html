@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADAPT prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain course site; ADAPT speaks in a black-and-yellow round card, like a highlighter on a handout
+   IDEA: five short rounds on one course page, each exposing one assumption
+   PICTURE: the working course page, with the round card above it
+   COLOUR and TYPE: LMS slate nav, white page, link blue; highlighter yellow; Lato
+   LAYOUT: toolbar, round card, nav + page; report at the end */
+:root{color-scheme:light;--ink:#1d1d1d;--mut:#666;--line:#dcdcdc;--nav:#2f3e4a;--link:#0770a3;--hl:#fff1a6;--hl2:#ffe14d;--hle:#e0b800;--chip:#3d3000}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;border:1px solid #c7c7c7;background:#f5f5f5;color:var(--ink);border-radius:4px;padding:8px 14px}
+button{cursor:pointer}input{background:#fff}
+:focus-visible{outline:3px solid #1d1d1d;outline-offset:2px}
+.note{font-size:13px;color:var(--mut)}
+#tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:#f3f3ef;border-bottom:2px solid #111}
+#tb b{font-size:15px}#tb .tools{display:flex;flex-wrap:wrap;gap:8px}
+#tb button{font-size:14px;padding:6px 12px;background:#fff}
+#tb button[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+#sig{display:none;padding:8px 16px;font-size:13px;background:#fffbe3;border-bottom:1px solid #eedd88;color:var(--chip)}
+.sig-on #sig{display:block}
+#start{max-width:640px;margin:0 auto;padding:clamp(32px,6vw,72px) 20px}
+#start h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 16px;text-wrap:balance}
+#start p{margin:0 0 14px}#start mark{background:var(--hl);box-shadow:inset 0 -2px 0 var(--hle);padding:0 3px}
+.dark{background:#111;border-color:#111;color:#fff}
+#start .dark{font-size:18px;padding:12px 28px;margin-top:8px}
+.app{display:none}.playing .app{display:block}.playing #start{display:none}
+#card{background:#1d3fc4;color:#fff;transition:background .25s;padding:16px clamp(16px,3vw,36px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+#card .lbl{font-size:13px;color:#dfe5ff;display:flex;gap:10px;align-items:center}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;background:#555;display:block}.dots i.done{background:var(--hl2)}.dots i.now{background:#fff}
+#card h2{font-size:clamp(20px,3vw,26px);line-height:1.2;margin:2px 0 0}
+#card .body{flex:1 1 380px}
+#card .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#card .acts button{font-size:15px}
+#card .y{background:var(--hl2);border-color:var(--hl2);color:#111;font-weight:700}
+#card .ghost{background:transparent;color:#fff;border-color:#777}
+#card input{width:130px}
+#card .msg{font-size:15px;color:#fff;font-weight:700;width:100%}
+#card .tag2{font-size:12px;letter-spacing:.02em;background:#fff;color:#1d3fc4;border-radius:10px;padding:1px 8px;font-weight:700}
+.bar{width:100%;height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:100%;transition:width .25s linear}
+.bar.low i{background:#ff8a80}
+#clock{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+#card.rev{background:var(--hl2);color:#111}
+#card.rev .lbl,#card.rev .what{color:#3d3000}
+#card.rev .assume b{background:#111;color:var(--hl2)}
+#card.rev .y{background:#111;border-color:#111;color:#fff}
+#card.rev .ghost{color:#111;border-color:#111}
+#card.rev .dots i{background:#c9ad1f}#card.rev .dots i.done,#card.rev .dots i.now{background:#111}
+#card .what{font-size:14px;color:#ddd;margin:4px 0 0}
+#card .assume{font-size:17px;margin:6px 0 0}#card .assume b{background:var(--hl2);color:#111;padding:0 4px;border-radius:3px}
+.shell{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:70vh}
+aside{background:var(--nav);width:72px;padding:12px 0}
+.a-labels aside{width:104px}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;color:#fff;cursor:pointer;border:0;background:none;width:100%;border-radius:0}
+.ni:hover{background:#40525f}.ni span{display:none;font-size:13px}.a-labels .ni span{display:block}
+.ni.picked{background:#40525f}
+.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{position:relative;padding:18px clamp(16px,3vw,36px) 28px}
+.hl{background:var(--hl)!important;box-shadow:0 0 0 4px var(--hl);border-radius:3px;transition:background .3s}
+aside.hl{box-shadow:inset 0 0 0 4px var(--hl2)}aside.hl .ni{color:#111}aside.hl .ni:hover,aside.hl .ni.picked{background:var(--hl2)}
+.hot{outline:3px solid var(--hle);outline-offset:4px}
+.crumb{font-size:13px;color:var(--link);margin-bottom:8px}
+h1.c{font-size:26px;margin:0 0 4px}
+.ann{font-size:11px;color:#e2e2e2;margin:6px 0 18px;padding:2px 4px;width:fit-content;line-height:1.5}.ann p{margin:0}
+.a-text .ann{font-size:18px;color:#1d1d1d}
+#toast{position:absolute;top:12px;right:16px;background:#333;color:#fff;font-size:15px;padding:12px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+#toast.show{opacity:1}
+.pinbox{display:none;width:fit-content;border:1.5px solid var(--hle);background:#fffbe3;border-radius:6px;padding:8px 14px;margin:0 0 14px;font-size:16px}
+.a-pin .pinbox{display:block}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.menu{position:relative;display:inline-block}
+.menu ul{display:none;position:absolute;z-index:5;left:0;top:calc(100% + 18px);margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid var(--line);min-width:180px;font-size:14px}
+.menu.open>ul{display:block}.menu li{padding:8px 14px;color:var(--link);cursor:pointer}.menu li:hover{background:#f0f6fa}
+.menu li.sub{position:relative;color:#444}
+.menu ul ul{top:-5px;left:calc(100% + 16px);min-width:150px}
+.menu li.sub.open>ul{display:block}
+.a-menu .menu ul{top:100%;margin-top:2px}.a-menu .menu ul ul{position:static;display:block;border:0;padding-left:12px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:14px}.card b{display:block;font-size:15px}
+.checkin{margin-top:22px;border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-width:480px}
+.checkin label{display:block;font-size:14px;margin-bottom:6px}
+.checkin input{width:100%;max-width:260px}
+#zone{display:inline-flex;gap:2px;padding:12px 10px;margin-left:-10px;vertical-align:middle}
+#zone button{font-size:11px;padding:2px 7px}
+.a-submit #zone{gap:48px}.a-submit #submitBtn{font-size:17px;padding:10px 30px;background:var(--link);border-color:var(--link);color:#fff}
+#report{max-width:760px;margin:0 auto;padding:24px clamp(16px,3vw,36px) 40px;display:none}
+.finished #report{display:block}
+#report h2{font-size:26px;margin:0 0 6px}
+.rep{list-style:none;padding:0;margin:14px 0 0}.rep li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px}
+.rep .n{font-weight:700}.rep .as{font-size:16px}.rep .as b{background:var(--hl);padding:0 3px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#eee;color:#444;margin-right:6px}
+.tag.ok{background:var(--hl2);color:var(--chip)}
+.tab{font-weight:700}
+#dpanel{display:none;background:#f7f7f4;border-left:2px solid #111;padding:18px 18px 28px}
+.designer .app{display:block}
+.designer #report,.designer #start{display:none!important}
+#card.dz{background:#111;color:#fff}#card.dz .lbl,#card.dz .what{color:#ddd}
+#card.dz .tag2{background:var(--hl2);color:#111}
+#card.dz .y{background:var(--hl2);border-color:var(--hl2);color:#111}
+#card.dz .ghost[aria-pressed=true]{background:#d8432c;border-color:#d8432c;color:#fff}
+.shell{position:relative}
+.sweep{position:absolute;left:0;right:0;height:120px;top:-120px;background:linear-gradient(rgba(255,225,77,0),rgba(255,225,77,.6),rgba(255,225,77,0));pointer-events:none;z-index:8;animation:sw 1.2s ease-in forwards}
+@keyframes sw{to{top:100%}}
+.dm{cursor:pointer}
+.dm::after{content:attr(data-s);position:absolute;right:-10px;top:-12px;z-index:6;font:700 11px/1 Lato,sans-serif;padding:5px 8px;border-radius:10px;background:#111;color:#fff;white-space:nowrap}
+.dm[data-s="?"]::after{display:none}
+.dm[data-s="?"]::before{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,225,77,.55)}}
+aside.dm::after{right:4px;top:auto;bottom:4px}
+.dm.d-adapt::after{background:var(--hl2);color:#111}.dm.d-keep::after{background:#777}
+.d-new{outline:2px dashed var(--hle);outline-offset:4px}
+.heat [data-heat]{box-shadow:0 0 0 var(--hs) rgba(216,67,44,var(--ha))!important}
+.htag{display:none;position:absolute;left:0;bottom:-24px;z-index:6;font:700 12px/1 Lato,sans-serif;background:#d8432c;color:#fff;padding:4px 8px;border-radius:10px;white-space:nowrap}
+.heat .htag{display:block}aside .htag{left:4px;bottom:auto;top:34px}
+#pop{position:absolute;z-index:30;width:min(360px,92vw);background:#fff;border:2px solid #111;border-radius:10px;padding:14px 16px 16px;box-shadow:0 12px 32px rgba(0,0,0,.2);display:none}
+#pop.on{display:block}
+#pop .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;padding:2px 8px}
+#pop .k{font-size:12px;font-weight:700;color:#7a6200;text-transform:none}
+#pop h3{font-size:19px;margin:2px 0 6px;padding-right:24px}
+#pop .as{font-size:16px;margin:0 0 10px}#pop .as b{background:var(--hl);padding:0 3px}
+#pop .ev{font-size:13px;color:#444;margin:0 0 4px}
+#pop .meter{margin:6px 0 12px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;background:#fff;padding:9px 12px;line-height:1.3}
+.opts button b{display:block;font-size:15px}.opts button span{font-size:13px;color:#555}
+.opts button[aria-checked=true]{background:#111;border-color:#111;color:#fff}.opts button[aria-checked=true] span{color:#ddd}
+.designer .pinbox{display:block}
+#dpanel h2{font-size:24px;margin:0 0 6px}
+.legend{display:grid;gap:4px;font-size:13px;margin:12px 0;color:#444}.legend b{display:inline-block;min-width:128px;color:#111}
+.dc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.dc.focus{border-color:#111}
+.dc h3{font-size:16px;margin:0;display:flex;gap:8px;align-items:center}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--hl2);color:#111;font-size:13px;font-weight:700;flex:none}
+.dc .as{font-size:14px;color:#444;margin:4px 0 8px}
+.meter{display:flex;align-items:center;gap:8px;font-size:13px;color:#444}
+.meter .t{flex:1;height:8px;background:#eee;border-radius:4px;overflow:hidden}.meter .t i{display:block;height:100%;background:#c99a00}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}
+.seg button{font-size:13px;padding:8px 6px;background:#fff;line-height:1.25}
+.seg button[aria-checked=true]{background:#111;border-color:#111;color:#fff}
+#dsum{font-size:15px;margin:14px 0 0;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.dm{position:relative}
+.dm::before{content:attr(data-n);position:absolute;left:-12px;top:-12px;z-index:6;width:26px;height:26px;border-radius:50%;border:2px solid #111;background:var(--hl2);color:#111;font:700 13px/22px Lato,sans-serif;text-align:center}
+aside.dm::before{left:4px;top:4px}
+.d-adapt{background:var(--hl)!important;box-shadow:0 0 0 4px var(--hl);border-radius:3px}
+aside.d-adapt{box-shadow:inset 0 0 0 4px var(--hl2)}aside.d-adapt .ni{color:#111}
+.d-keep{outline:2px dashed #888;outline-offset:4px}
+.d-fix{outline:2px solid #111;outline-offset:4px}
+.hot{outline:3px solid var(--hle)!important}
+#tlimit{display:none;width:fit-content;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:6px 12px;margin:0 0 14px}
+.designer #tlimit{display:block}
+#card .ext{background:#fff;color:#1d3fc4;border-color:#fff;font-weight:700}
+@media(max-width:900px){.designer .app{grid-template-columns:1fr}#dpanel{border-left:0;border-top:2px solid #111}}
+@media(max-width:600px){.shell{grid-template-columns:1fr}aside,.a-labels aside{width:auto;padding:0;display:flex}.ni{flex:1}#toast{left:16px;right:16px}}
+@media(prefers-reduced-motion:reduce){#toast,.hl{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 9h14M9 13h.01M12 13h.01M15 13h.01M9 16h.01M12 16h.01"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h5l1 3h4l1-3h5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></symbol>
+</svg>
+
+<div id="tb">
+  <b>ADAPT · working prototype</b>
+  <div class="tools">
+    <button id="tabS" class="tab" aria-pressed="true">1 · Student</button>
+    <button id="tabD" class="tab" aria-pressed="false">2 · Designer</button>
+    <button id="origBtn" aria-pressed="false">Show original</button>
+    <button id="sigBtn" aria-pressed="false">What the page notices</button>
+  </div>
+</div>
+<div id="sig"></div>
+
+<div id="start">
+  <h1>Five small tasks on a course page</h1>
+  <p><b>Part 1:</b> try the page as a student. <b>Part 2:</b> switch sides and decide how the page should handle its own assumptions.</p>
+  <p>Each round gives you one task in the blue bar at the top, with a timer. The page watches how it goes: wrong clicks, pauses, misses.</p>
+  <p>When the round ends, the bar turns yellow, the page <mark>highlights</mark> what it assumed about you and asks whether you want that part changed. Your changes stay for the next rounds.</p>
+  <button class="dark" id="startBtn">Start round 1</button>
+  <p class="note" style="margin-top:22px">Presenting? Turn on "What the page notices" to show the signals live. Sample course written for this prototype.</p>
+</div>
+
+<div class="app">
+  <div id="card" aria-live="polite"></div>
+  <div class="shell">
+    <aside data-k="labels">
+      <button class="ni" data-icon="Dashboard"><svg class="ic"><use href="#i-dash"/></svg><span>Dashboard</span></button>
+      <button class="ni" data-icon="Courses"><svg class="ic"><use href="#i-book"/></svg><span>Courses</span></button>
+            <button class="ni" data-icon="Inbox"><svg class="ic"><use href="#i-inbox"/></svg><span>Inbox</span></button>
+      <button class="ni" data-icon="History"><svg class="ic"><use href="#i-clock"/></svg><span>History</span></button>
+      <button class="ni" data-icon="Calendar"><svg class="ic"><use href="#i-cal"/></svg><span>Calendar</span></button>
+      <button class="ni" data-icon="Planner"><svg class="ic"><use href="#i-plan"/></svg><span>Planner</span></button>
+      <button class="ni" data-icon="Files"><svg class="ic"><use href="#i-grid"/></svg><span>Files</span></button>
+      <button class="ni" data-icon="Help"><svg class="ic"><use href="#i-help"/></svg><span>Help</span></button>
+    </aside>
+    <main>
+      <div id="toast" role="status"></div>
+      <div class="pinbox" data-k="pin">Today's room code: <b>7KB4QX</b></div>
+      <div id="tlimit" data-k="time">Every task has a time limit</div>
+      <div class="crumb">Courses › ELA grade 3</div>
+      <h1 class="c">ELA grade 3 · Room 204</h1>
+      <div class="ann" data-k="text"><p>Nov 20 · Chapter 3 summary is due Friday.</p><p>Nov 21 · Reading logs are due Monday.</p><p>Nov 23 · Update: Chapter 3 summary is now due today at 3:00 PM.</p></div>
+      <div class="row">
+        <div class="menu" id="menu" data-k="menu">
+          <button id="menuBtn">Course menu ▾</button>
+          <ul>
+            <li data-m="Modules">Modules</li>
+            <li data-m="Assignments">Assignments</li>
+            <li class="sub" id="sub">Course tools ▸
+              <ul><li data-m="Files">Files</li><li data-m="Grades">Grades</li><li data-m="People">People</li></ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><b>Chapter 3 summary</b>Due Friday</div>
+        <div class="card"><b>Reading log</b>Due Friday</div>
+        <div class="card"><b>Class library</b>12 new books</div>
+      </div>
+      <div class="checkin">
+        <label for="nm">Check in for today</label>
+        <input id="nm" placeholder="Your name" autocomplete="off">
+        <span id="zone" data-k="submit"><button id="clearBtn">Clear</button><button id="submitBtn">Submit</button></span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="pop" role="dialog" aria-label="Assumption"></div>
+
+<div id="report">
+  <h2>What this page assumed about you</h2>
+  <p>The course page above is now your version. Use "Show original" in the toolbar to compare.</p>
+  <ul class="rep" id="rep"></ul>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+    <button class="dark" id="again">Start over</button>
+    <button id="toD">Go to part 2: design the page</button>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],B=document.body;
+const CODE='7KB4QX';
+const R=[
+ {k:'labels',task:'Open the Calendar.',limit:12,as:'you know what each icon means',
+  what:m=>`${m.wrong} wrong icon${m.wrong===1?'':'s'} clicked · longest hover ${m.hover.toFixed(1)}s · ${m.secs}s`,
+  hard:m=>m.wrong>0||m.hover>1.5||m.secs>6,change:'Labels added under the icons.'},
+ {k:'text',task:'When is the Chapter 3 summary due now?',limit:15,as:'you can read small, very light gray text',answers:['Friday','Monday','Today at 3:00 PM','Wednesday'],right:'Today at 3:00 PM',
+  what:m=>`${m.wrong} wrong answer${m.wrong===1?'':'s'}${m.zoom?' · tried to zoom':''} · ${m.secs}s`,
+  hard:m=>m.wrong>0||m.zoom||m.secs>8,change:'The announcements are now larger and darker.'},
+ {k:'pin',task:'Type today\'s room code.',limit:15,as:'you can remember something after it disappears',input:true,
+  what:m=>`${m.wrong} wrong tr${m.wrong===1?'y':'ies'} · asked to see it again ${m.again} time${m.again===1?'':'s'} · ${m.secs}s`,
+  hard:m=>m.wrong>0||m.again>0,change:'The room code now stays on the page.'},
+ {k:'menu',task:'Open Grades from the course menu.',limit:15,as:'you can keep the mouse steady over menus that only open on hover',
+  what:m=>`a menu closed on you ${m.closes} time${m.closes===1?'':'s'} · ${m.wrong} wrong item${m.wrong===1?'':'s'} · ${m.secs}s`,
+  hard:m=>m.closes>0||m.wrong>0||m.secs>8,change:'The menu now opens on click, stays open, and shows everything inside it.'},
+ {k:'submit',task:'Type your name in "Check in for today" and submit it.',limit:15,as:'you can click precisely between two tiny buttons that look the same',
+  what:m=>`${m.misses} near miss${m.misses===1?'':'es'} · hit Clear ${m.clears} time${m.clears===1?'':'s'} · ${m.secs}s`,
+  hard:m=>m.misses>0||m.clears>0||m.secs>10,change:'Submit is bigger and set apart from Clear.'}
+];
+const D=[
+ {k:'labels',name:'Unlabeled icons',as:'Students know what each icon means.',stuck:11},
+ {k:'text',name:'Very light announcements',as:'Students can read small, very light gray text.',stuck:17},
+ {k:'pin',name:'Disappearing room code',as:'Students can remember something after it disappears.',stuck:14},
+ {k:'menu',name:'Hover-only menus',as:'Students can keep the mouse steady over menus that only open on hover.',stuck:9},
+ {k:'submit',name:'Tiny Submit beside Clear',as:'Students can click precisely between two tiny buttons that look the same.',stuck:6},
+ {k:'time',name:'A time limit on every task',as:'Every student works at the same pace.',stuck:12}
+];
+const OPT=[['fix','Fix for everyone'],['adapt','Let students adapt'],['keep','Keep it']];
+const CFG0={labels:'adapt',text:'adapt',pin:'adapt',menu:'adapt',submit:'adapt',time:'keep'};
+let cfg={...CFG0},dcfg={labels:'adapt',text:'adapt',pin:'adapt',menu:'adapt',submit:'adapt',time:'adapt'},mode='student',part1=[];
+let i=-1,phase='',t0=0,limit=0,m={},res=[],orig=false,hoverStart=0,closeT=null,subT=null,toastT=null,clockT=null;
+const card=$('#card'),menu=$('#menu'),sub=$('#sub');
+const el=k=>$(`[data-k="${k}"]`);
+const secs=()=>Math.round((Date.now()-t0)/1000);
+function dots(){return `<span class="dots">${R.map((_,j)=>`<i class="${j<i?'done':j===i?'now':''}"></i>`).join('')}</span>`}
+function clearA(){R.forEach(r=>B.classList.remove('a-'+r.k))}
+function refresh(){R.forEach(r=>B.classList.toggle('a-'+r.k,!orig&&(cfg[r.k]==='fix'||res.some(x=>x&&x.k===r.k&&x.adapted))))}
+function head(label){return `<div class="lbl">${dots()} <span class="tag2">${label}</span> ${mode==='preview'?'Preview · ':''}Round ${i+1} of ${R.length}</div>`}
+function setTab(d){$('#tabS').setAttribute('aria-pressed',!d);$('#tabD').setAttribute('aria-pressed',d)}
+function cleanMarks(){$$('.htag').forEach(h=>h.remove());$$('[data-k]').forEach(e=>{e.classList.remove('dm','d-fix','d-adapt','d-keep','d-new','hl','hot');['data-n','data-s','data-heat'].forEach(a=>e.removeAttribute(a));e.style.removeProperty('--hs');e.style.removeProperty('--ha')})}
+
+function startRound(n){
+ i=n;phase='task';t0=Date.now();m={wrong:0,hover:0,zoom:false,again:0,closes:0,misses:0,clears:0,ext:0};
+ const r=R[i];limit=cfg.time==='fix'?0:r.limit;
+ $$('.ni').forEach(b=>b.classList.remove('picked'));menu.classList.remove('open');sub.classList.remove('open');$('#nm').value='';
+ card.className='';
+ let extra='';
+ if(r.answers)extra=r.answers.map(a=>`<button class="ans">${a}</button>`).join('');
+ if(r.input)extra=`<input id="code" placeholder="Code" autocomplete="off" aria-label="Room code"><button class="y" id="chk">Check</button><button class="ghost" id="again2">Show it again</button>`;
+ card.innerHTML=`<div class="body">${head('Your task')}<h2>${r.task}</h2></div><div class="acts">${extra}<button class="ghost" id="skip">Skip</button><span id="extSlot"></span><span id="clock">${limit?limit+'s':'No time limit'}</span></div>${limit?'<div class="bar" id="bar"><i></i></div>':''}<div class="msg" id="msg"></div>`;
+ if(r.input&&cfg.pin!=='fix')setTimeout(showCode,600);
+ clearInterval(clockT);if(limit)clockT=setInterval(tickClock,250);
+}
+function tickClock(){
+ if(phase!=='task'){clearInterval(clockT);return}
+ const left=Math.max(0,limit-(Date.now()-t0)/1000);
+ $('#clock').textContent=Math.ceil(left)+'s';
+ $('#bar i').style.width=Math.min(100,left/limit*100)+'%';
+ $('#bar').classList.toggle('low',left<=4);
+ if(cfg.time==='adapt'&&left<=5&&!$('#extSlot').innerHTML)$('#extSlot').innerHTML='<button class="ext" id="ext">Running low · +15 seconds?</button>';
+ if(left<=0){m.timeout=true;reveal()}
+}
+function showCode(){const t=$('#toast');t.innerHTML='Room code: <b>'+CODE+'</b>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
+function done(){if(phase==='task')reveal()}
+function reveal(){
+ phase='reveal';clearInterval(clockT);m.secs=secs();const r=R[i],c=cfg[r.k];
+ menu.classList.remove('open');sub.classList.remove('open');$('#toast').classList.remove('show');
+ const hard=r.hard(m)||m.skip||m.timeout;
+ const target=el(r.k);target.classList.add('hl','hot');target.scrollIntoView({block:'nearest',behavior:'smooth'});
+ const lead=m.skip?'You skipped this one.':m.timeout?'Time ran out.':hard?'That was harder than it looked.':'You got through it.';
+ const ext=m.ext?` · added time ${m.ext}×`:'';
+ card.className='rev';
+ res[i]={k:r.k,as:r.as,what:r.what(m)+ext,hard,adapted:false,lead,c};
+ if(c==='adapt'){
+  card.innerHTML=`<div class="body">${head('What the page assumed')}
+  <p class="what">${lead} The page noticed: ${r.what(m)}${ext}.</p>
+  <p class="assume">The highlighted part assumed <b>${r.as}</b>.</p>
+  <p class="what">${hard?'Want it changed for you?':'Not everyone can. Change it anyway?'}</p></div>
+  <div class="acts"><button class="y" id="yes">Adapt it</button><button class="ghost" id="no">Keep it as is</button></div>`;
+ }else{
+  const why=c==='fix'?'The designer fixed this for everyone, so no one has to ask.':'The designer kept this on purpose: it\'s part of what students are practicing, so it can\'t be changed.';
+  card.innerHTML=`<div class="body">${head(c==='fix'?'Fixed by the designer':'Kept by the designer')}
+  <p class="what">${lead} The page noticed: ${r.what(m)}${ext}.</p>
+  <p class="assume">${c==='fix'?'This part used to assume':'This part assumes'} <b>${r.as}</b>.</p>
+  <p class="what">${why}</p></div>
+  <div class="acts"><button class="y" id="next">${i===R.length-1?'See the report':'Next round'}</button></div>`;
+  phase='chosen';
+ }
+}
+function choose(yes){
+ const r=R[i];res[i].adapted=yes;refresh();el(r.k).classList.remove('hot');phase='chosen';
+ const last=i===R.length-1;
+ card.innerHTML=`<div class="body">${head(yes?'Adapted':'Kept')}<h2>${yes?r.change:'Kept as is.'}</h2><p class="what">${yes?'It stays this way for the next rounds. Compare anytime with "Show original."':'The highlight stays so you can see what the page assumed.'}</p></div>
+  <div class="acts">${yes?'<button class="ghost" id="undoR">Undo</button>':''}<button class="y" id="next">${last?'See what the page assumed':'Next round'}</button></div>`;
+}
+function finish(){
+ phase='end';B.classList.add('finished');i=R.length;
+ if(mode==='student')part1=res.slice();
+ card.className='rev';
+ card.innerHTML=`<div class="body"><div class="lbl">${dots()} <span class="tag2">Done</span></div><h2>${mode==='preview'?'This is the page with your design choices.':'This is your page now.'}</h2></div><div class="acts"><button class="y" id="toRep">See the report</button></div>`;
+ const tag=r=>r.c==='fix'?'<span class="tag ok">Designer fixed it</span>':r.c==='keep'?'<span class="tag">Designer kept it</span>':r.adapted?'<span class="tag ok">You adapted it</span>':'<span class="tag">You kept it</span>';
+ $('#rep').innerHTML=res.map((r,j)=>`<li><span class="n">${j+1}</span><div><div class="as">Assumed <b>${r.as}</b>.</div><div class="note">${r.lead} The page noticed: ${r.what}.</div><div style="margin-top:4px">${tag(r)}<span class="note">${r.hard?'It got in your way.':'You managed, but someone else might not.'}</span></div></div></li>`).join('')
+  +(mode==='preview'?`<li><span class="n">6</span><div><div class="as">Assumed <b>every student works at the same pace</b>.</div><div style="margin-top:4px"><span class="tag ${cfg.time==='keep'?'':'ok'}">${cfg.time==='fix'?'Designer removed the time limit':cfg.time==='adapt'?'Students could add time':'Designer kept the time limit'}</span></div></div></li>`:'');
+ const n=res.filter(r=>r.adapted).length,f=res.filter(r=>r.c==='fix').length;
+ $('#report h2').textContent=mode==='preview'?`You fixed ${f} for everyone. A student adapted ${n} more.`:`The page assumed ${R.length} things. You changed ${n}.`;
+ $('#report > p').textContent=mode==='preview'?'The page above shows your design plus the student\'s own changes. Use "Show original" to compare.':'The course page above is now your version. Use "Show original" in the toolbar to compare.';
+ $('#again').textContent=mode==='preview'?'Back to designer':'Start over';
+ $('#toD').style.display=mode==='preview'?'none':'';
+}
+function play(newMode){
+ mode=newMode;cfg=mode==='preview'?{...dcfg}:{...CFG0};
+ closePop();B.classList.remove('designer','finished','heat');B.classList.add('playing');setTab(mode==='preview');
+ res=[];orig=false;$('#origBtn').setAttribute('aria-pressed','false');$('#origBtn').textContent='Show original';
+ cleanMarks();$('.pinbox').innerHTML='Today\'s room code: <b>'+CODE+'</b>';refresh();window.scrollTo(0,0);startRound(0);
+}
+
+/* designer */
+let xrOn=false,heat=false,dec={},popK=null;
+const DX={
+ labels:{watch:'hovering an icon without clicking, and clicks on the wrong icon',fix:'Add text labels under every icon.'},
+ text:{watch:'zooming in, wrong answers, and long pauses',fix:'Make announcements larger and darker.'},
+ pin:{watch:'asking to see it again, and wrong tries',fix:'Keep the code on the page.'},
+ menu:{watch:'menus closing on the way, and wrong items',fix:'Open menus on click and keep them open.'},
+ submit:{watch:'clicks just outside the button, and hitting Clear',fix:'Make Submit bigger and set it apart.'},
+ time:{watch:'time running out, and skipped tasks',fix:'Remove time limits.'}
+};
+function designer(){
+ mode='designer';clearInterval(clockT);phase='';B.classList.remove('playing','finished');B.classList.add('designer');setTab(true);
+ menu.classList.remove('open');sub.classList.remove('open');$('#toast').classList.remove('show');
+ orig=false;$('#origBtn').setAttribute('aria-pressed','false');$('#origBtn').textContent='Show original';
+ window.scrollTo(0,0);applyD();renderBar();
+}
+function applyD(){
+ cleanMarks();clearA();B.classList.toggle('heat',heat&&xrOn);
+ if(!orig)D.forEach(d=>{if(dcfg[d.k]==='fix'&&d.k!=='time')B.classList.add('a-'+d.k)});
+ $('.pinbox').innerHTML=dcfg.pin==='fix'&&!orig?'Today\'s room code: <b>'+CODE+'</b> (always shown)':'Room code: shows for 2 seconds, then disappears';
+ $('#tlimit').textContent=orig?'Every task has a time limit':dcfg.time==='fix'?'No time limits':dcfg.time==='adapt'?'Time limit, and students can add 15 seconds':'Every task has a time limit';
+ if(!xrOn)return;
+ D.forEach((d,j)=>{const e=el(d.k),v=dec[d.k];
+  e.classList.add('dm',v?'d-'+v:'d-new');e.dataset.n=j+1;e.dataset.s=v?{fix:'Fixed',adapt:'Students adapt',keep:'Kept'}[v]:'?';
+  e.dataset.heat=d.stuck;e.style.setProperty('--hs',Math.round(4+d.stuck/26*18)+'px');e.style.setProperty('--ha',(0.15+d.stuck/26*0.5).toFixed(2));
+  const t=document.createElement('span');t.className='htag';t.textContent=`${d.stuck} of 26 stuck`;e.appendChild(t)});
+}
+function cnt(v){return D.filter(d=>dec[d.k]===v).length}
+function renderBar(){
+ const n=Object.keys(dec).length;card.className='dz';
+ card.innerHTML=xrOn?`<div class="body"><div class="lbl"><span class="tag2">Designer view</span> Decided ${n} of ${D.length}</div>
+  <h2>${n<D.length?'Click a highlighted part to decide what to do with it.':'Every assumption has a decision. Try it as a student.'}</h2>
+  <p class="what">${cnt('fix')} fixed for everyone · ${cnt('adapt')} students can adapt · ${cnt('keep')} kept${n<D.length?' · undecided parts let students adapt':''}${heat?' · stuck counts are a sample class of 26, invented for this prototype':''}</p></div>
+  <div class="acts"><button class="ghost" id="heatBtn" aria-pressed="${heat}">Where students got stuck</button><button class="y" id="previewBtn">Preview as a student</button></div>`
+ :`<div class="body"><div class="lbl"><span class="tag2">Designer view</span></div><h2>You built this page. What does it assume about the people using it?</h2><p class="what">Run the X-ray to find out, then decide what to do with each assumption.</p></div><div class="acts"><button class="y" id="runX">Run the X-ray</button></div>`;
+}
+function runX(){
+ xrOn=true;renderBar();
+ const sw=document.createElement('div');sw.className='sweep';$('.shell').appendChild(sw);setTimeout(()=>sw.remove(),1300);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce){applyD();return}
+ cleanMarks();D.forEach((d,j)=>setTimeout(()=>{if(mode!=='designer')return;applyD();
+  D.slice(j+1).forEach(x=>{const e=el(x.k);e.classList.remove('dm','d-new','d-fix','d-adapt','d-keep');e.removeAttribute('data-n');e.removeAttribute('data-s');e.removeAttribute('data-heat');e.querySelectorAll('.htag').forEach(h=>h.remove())})},350+j*220));
+}
+function openPop(k){
+ popK=k;const d=D.find(x=>x.k===k),j=D.indexOf(d),x=DX[k],e=el(k),p=$('#pop');
+ const r1=part1.find(r=>r&&r.k===k);
+ const you=r1?(r1.hard?'You got stuck here in part 1.':'You got through this in part 1.'):(k==='time'?'':'You haven\'t tried this as a student yet.');
+ const cur=dcfg[k],chosen=dec[k];
+ const opt=[['fix','Fix for everyone',x.fix+' No one has to ask.'],['adapt','Let students adapt',`The page watches for ${x.watch}, then asks the student.`],['keep','Keep it','Only if this is what students are learning. No one can change it.']];
+ p.innerHTML=`<button class="x" aria-label="Close">×</button><div class="k">Assumption ${j+1} of ${D.length}</div><h3>${d.name}</h3>
+  <p class="as">Assumes <b>${d.as.replace(/^Students/,'students').replace(/^Every/,'every').replace(/\.$/,'')}</b>.</p>
+  <p class="ev">${you}</p>
+  <div class="meter"><span>Got stuck</span><span class="t"><i style="width:${Math.round(d.stuck/26*100)}%"></i></span><span>${d.stuck} of 26 (sample)</span></div>
+  <div class="opts" role="radiogroup" aria-label="What to do">${opt.map(([v,l,s])=>`<button role="radio" aria-checked="${chosen===v}" data-v="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}</div>`;
+ p.classList.add('on');
+ const r=e.getBoundingClientRect(),W=p.offsetWidth,H=p.offsetHeight,sx=scrollX,sy=scrollY;
+ let left=r.right+16,top=r.top;
+ if(left+W>innerWidth-8){left=Math.max(8,Math.min(r.left,innerWidth-W-8));top=r.bottom+16}
+ if(top+H>innerHeight-8&&r.top-H-16>0&&left!==r.right+16)top=r.top-H-16;
+ p.style.left=(left+sx)+'px';p.style.top=(Math.max(8,top)+sy)+'px';
+ $$('[data-k]').forEach(z=>z.classList.toggle('hot',z===e));
+ p.querySelector('button[data-v]').focus({preventScroll:true});
+}
+function closePop(){$('#pop').classList.remove('on');popK=null;$$('.hot').forEach(z=>z.classList.remove('hot'))}
+function previewOpt(v){ if(!popK||popK==='time')return;B.classList.toggle('a-'+popK,v==='fix'||(!v&&dcfg[popK]==='fix'&&!orig)) }
+$('#pop').addEventListener('click',e=>{
+ if(e.target.closest('.x')){closePop();return}
+ const b=e.target.closest('[data-v]');if(!b)return;
+ dec[popK]=b.dataset.v;dcfg[popK]=b.dataset.v;closePop();applyD();renderBar();
+});
+$('#pop').addEventListener('mouseover',e=>{const b=e.target.closest('[data-v]');previewOpt(b?b.dataset.v:null)});
+$('#pop').addEventListener('mouseleave',()=>previewOpt(null));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popK)closePop()});
+document.addEventListener('click',e=>{
+ if(mode!=='designer'||!xrOn||e.target.closest('#pop')||e.target.closest('#card')||e.target.closest('#tb'))return;
+ const t=e.target.closest('[data-k]');
+ if(t){e.preventDefault();e.stopPropagation();openPop(t.dataset.k)}else if(popK)closePop();
+},true);
+addEventListener('resize',()=>{if(popK)openPop(popK)});
+
+$('#startBtn').onclick=()=>play('student');
+$('#tabS').onclick=()=>{closePop();B.classList.remove('heat');mode='student';clearInterval(clockT);phase='';cleanMarks();clearA();B.classList.remove('designer','playing','finished');setTab(false);window.scrollTo(0,0)};
+$('#tabD').onclick=designer;$('#toD').onclick=designer;
+$('#origBtn').onclick=e=>{orig=!orig;e.currentTarget.setAttribute('aria-pressed',orig);e.currentTarget.textContent=orig?'Showing original':'Show original';if(mode==='designer'){closePop();applyD()}else refresh()};
+$('#sigBtn').onclick=e=>{const v=B.classList.toggle('sig-on');e.currentTarget.setAttribute('aria-pressed',v)};
+$('#again').onclick=()=>{mode==='preview'?designer():play('student')};
+card.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='runX'){runX()}
+ else if(b.id==='heatBtn'){heat=!heat;applyD();renderBar()}
+ else if(b.id==='previewBtn'){play('preview')}
+ else if(b.id==='skip'){m.skip=true;reveal()}
+ else if(b.id==='ext'){limit+=15;m.ext++;$('#extSlot').innerHTML='<span class="note" style="color:#fff">+15 seconds added</span>'}
+ else if(b.id==='yes')choose(true);
+ else if(b.id==='no')choose(false);
+ else if(b.id==='undoR'){res[i].adapted=false;refresh();b.remove()}
+ else if(b.id==='next'){i<R.length-1?startRound(i+1):finish()}
+ else if(b.id==='toRep')$('#report').scrollIntoView({behavior:'smooth'});
+ else if(b.classList.contains('ans')){if(b.textContent===R[i].right)done();else{m.wrong++;$('#msg').textContent='Not quite. Try again.'}}
+ else if(b.id==='again2'){m.again++;showCode()}
+ else if(b.id==='chk'){const v=$('#code').value.trim().toUpperCase();if(!v){$('#msg').textContent='Type the code first.';return}if(v===CODE)done();else{m.wrong++;$('#msg').textContent='That\'s not the code. Try again.'}}
+});
+card.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')$('#chk').click()});
+$$('.ni').forEach(b=>{
+ b.addEventListener('mouseenter',()=>{hoverStart=Date.now()});
+ b.addEventListener('mouseleave',()=>{if(hoverStart&&phase==='task'&&i===0)m.hover=Math.max(m.hover,(Date.now()-hoverStart)/1000);hoverStart=0});
+ b.addEventListener('click',()=>{if(phase!=='task'||i!==0)return;b.classList.add('picked');if(b.dataset.icon==='Calendar')done();else{m.wrong++;$('#msg').textContent=`That opened ${b.dataset.icon}. Try again.`}});
+});
+const zoom=()=>{if(phase==='task')m.zoom=true};
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='='||e.key==='+'))zoom()});
+window.addEventListener('wheel',e=>{if(e.ctrlKey)zoom()},{passive:true});
+const ad=()=>B.classList.contains('a-menu');
+const counting=()=>phase==='task'&&i===3;
+menu.addEventListener('mouseenter',()=>{if(ad()||mode==='designer')return;clearTimeout(closeT);menu.classList.add('open')});
+menu.addEventListener('mouseleave',()=>{if(ad())return;closeT=setTimeout(()=>{if(menu.classList.contains('open')){menu.classList.remove('open');sub.classList.remove('open');if(counting())m.closes++}},90)});
+sub.addEventListener('mouseenter',()=>{if(ad()||mode==='designer')return;clearTimeout(subT);sub.classList.add('open')});
+sub.addEventListener('mouseleave',()=>{if(ad())return;subT=setTimeout(()=>{if(sub.classList.contains('open')){sub.classList.remove('open');if(counting())m.closes++}},90)});
+$('#menuBtn').onclick=()=>menu.classList.toggle('open');
+menu.querySelector('ul').addEventListener('click',e=>{
+ const li=e.target.closest('li');if(!li)return;
+ if(li.classList.contains('sub')&&!e.target.closest('li[data-m]')){sub.classList.toggle('open');return}
+ if(!counting())return;
+ if(li.dataset.m==='Grades')done();else{m.wrong++;$('#msg').textContent=`That opened ${li.dataset.m}. Try again.`}
+});
+$('#zone').addEventListener('click',e=>{if(e.target.closest('button')||phase!=='task'||i!==4)return;m.misses++});
+$('#clearBtn').onclick=()=>{if(phase==='task'&&i===4&&$('#nm').value){m.clears++;$('#msg').textContent='That was Clear. Your name was erased.'}$('#nm').value=''};
+$('#submitBtn').onclick=()=>{if(phase!=='task'||i!==4)return;if(!$('#nm').value.trim()){$('#msg').textContent='Type your name first.';return}done()};
+
+setInterval(()=>{
+ if(!B.classList.contains('sig-on'))return;
+ if(phase!=='task'){$('#sig').textContent=mode==='designer'?'Designer view: no signals.':'Waiting for the next round.';return}
+ const h=hoverStart?((Date.now()-hoverStart)/1000).toFixed(1):'0.0';
+ const s=[`Round ${i+1}`,`${secs()}s`];
+ if(i===0)s.push(`hover ${h}s`,`wrong icons ${m.wrong}`);
+ if(i===1)s.push(`wrong answers ${m.wrong}`,`zoom ${m.zoom?'yes':'no'}`);
+ if(i===2)s.push(`wrong tries ${m.wrong}`,`showed again ${m.again}`);
+ if(i===3)s.push(`menus closed on you ${m.closes}`,`wrong items ${m.wrong}`);
+ if(i===4)s.push(`near misses ${m.misses}`,`hit Clear ${m.clears}`);
+ if(m.ext)s.push(`added time ${m.ext}×`);
+ $('#sig').textContent='What the page notices: '+s.join(' · ');
+},250);
+}
+</script>
+</body>
+</html>
