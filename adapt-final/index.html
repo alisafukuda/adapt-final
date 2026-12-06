@@ -192,16 +192,16 @@ footer{border-top:2px solid #111;padding:20px max(5vw,16px);font-size:14px;color
     <div class="src" style="margin-top:18px">
       <article><figure class="sfig"><img src="img/r/src-mackay.webp" alt="Figure 1 from Mackay 1991: decision process for customizing software" loading="lazy"></figure><div><h3>Triggers and Barriers to Customizing Software</h3><div class="cite">Mackay, W. E. (1991). <i>Proceedings of CHI '91</i>, 153–160.</div>
         <p>A four-month study of 51 software users found that most people rarely customize their tools, even when customization is available. Lack of time and difficulty were the main barriers. When people did customize, it was usually to fix an annoyance or keep a familiar way of working, and they often shared their customizations with coworkers.</p>
-        <span class="used">In ADAPT: questions appear mid-task instead of in settings, and adaptations stay with you from round to round.</span></div></article>
+        <span class="used">In ADAPT: you ADAPT right after a task, on the part that got in the way, not in a settings menu. Your ADAPTs stay on for the next tasks.</span></div></article>
       <article><figure class="sfig"><img src="img/r/src-hurst.webp" alt="Figure 2 from Hurst and Tobias 2011: homemade miniature wheelchairs, 1972" loading="lazy"></figure><div><h3>Empowering Individuals with Do-It-Yourself Assistive Technology</h3><div class="cite">Hurst, A., &amp; Tobias, J. (2011). <i>Proceedings of ASSETS '11</i>, 11–18.</div>
         <p>A large share of purchased assistive technology ends up unused because it doesn't fit the person's actual needs. Through case studies of people building and modifying their own devices, the authors argue that letting users make and adapt their own tools leads to better fit and longer use.</p>
-        <span class="used">In ADAPT: the person decides. The page only asks.</span></div></article>
+        <span class="used">In ADAPT: you choose your own fix, or combine several, then try the task again to see if it fits.</span></div></article>
       <article><figure class="sfig"><img src="img/r/src-wobbrock.webp" alt="Figure 4 from Wobbrock et al. 2018: user abilities and a system's ability assumptions" loading="lazy"></figure><div><h3>Ability-Based Design</h3><div class="cite">Wobbrock, J. O., Gajos, K. Z., Kane, S. K., &amp; Vanderheiden, G. C. (2018). <i>Communications of the ACM, 61</i>(6), 62–71.</div>
         <p>Every interactive system carries hidden "ability assumptions" about how its users see, move, and think. The authors argue that designers should focus on what people can do rather than what they can't, and that systems, not users, should be responsible for adapting. Changes should stay transparent so people can inspect, override, or undo them.</p>
-        <span class="used">In ADAPT: the Assumption X-ray, Undo, and "Show original."</span></div></article>
+        <span class="used">In ADAPT: the page tracks how you struggled and names what it assumed. Every change can be undone or compared with the original.</span></div></article>
       <article><figure class="sfig"><img src="img/r/src-xbox.webp" alt="Xbox console, standard controller, and Xbox Adaptive Controller" loading="lazy"></figure><div><h3>The Making of the Xbox Adaptive Controller</h3><div class="cite">Johnson, B., &amp; Muston-Firsch, E. (2019). Game Developers Conference, San Francisco.</div>
         <p>The co-inventor of the Xbox Adaptive Controller and a rehabilitation therapist from Craig Hospital describe how Microsoft built a controller for gamers with limited mobility. The controller acts as a hub that people plug their own switches and buttons into. Building it required the team to challenge their assumptions about who controllers are designed for.</p>
-        <span class="used">In ADAPT: adapt the way in, not the game. The task stays the same.</span></div></article>
+        <span class="used">In ADAPT: an ADAPT changes how you get through a task, never the task itself.</span></div></article>
     </div>
   </div></div>
 </section>
@@ -220,8 +220,8 @@ footer{border-top:2px solid #111;padding:20px max(5vw,16px);font-size:14px;color
     <p>My best accommodations came from knowing a student and adjusting to what worked and what didn't. That is cognitive and instructional fit: how fast someone reads, how long they can attend, how much they can hold in mind. Interfaces assume these things too. I argue one verb can address both kinds of mismatch.</p>
     <p>I propose ADAPT: a person-initiated action that reshapes one part of an interface in place, during the task, visibly and reversibly. It happens where the mismatch is, not in a settings menu or a separate "accessible version," answering Mackay's finding that customizing competes with work. The original stays and every change can be undone, following Wobbrock et al.'s call for transparency.</p>
     <p>ADAPT is not customizing, which offers only options designers anticipated, or personalizing, which the system often decides for you. It keeps what a good accommodation protects, the original standard, but moves the work into the interface itself.</p>
-    <p>My prototype applies ADAPT to a course home page in two parts. First, you complete five short, timed tasks as a student, such as finding a due date in faint gray text or opening Grades from a hover-only menu. The page watches for struggle: wrong clicks, long hovers, near misses. After each task, it highlights the part that got in the way, names its assumption, and asks whether to adapt it. Changes happen in place, can be undone, and never change the task. Then, as the designer, you run an Assumption X-ray and decide for each assumption: fix it for everyone, let students adapt, or keep it because it is what students are learning.</p>
-    <p>ADAPT has a risk: every adaptation is another decision, and too many can add the cognitive load they were meant to remove. So the page asks one question at a time, and the designer can fix the most common barriers once, for everyone. Still, if adapting lived in the interface, my hour of prep per lesson could have been a few changes my student could make, see, and undo themselves.</p>
+    <p>My prototype applies ADAPT in two parts. First, you complete five short, timed tasks on a course page as a student, such as finding a due date in faint gray text or opening Grades from a hover-only menu. The page tracks how you move: time, misses, and your mouse path. After each task, it shows the part that got in the way and what it assumed, and you choose how to ADAPT it, then try again or move on. Then you design a calendar page with what you learned, fixing each assumption for everyone or giving students an ADAPT button, and preview it as a student.</p>
+    <p>ADAPT has a risk: every adaptation is another decision, and too many can add the cognitive load they were meant to remove. So each ADAPT is offered only after a task, for the one part that just got in the way, and the designer can fix the most common barriers once, for everyone. Still, if adapting lived in the interface, my hour of prep per lesson could have been a few changes my student could make, see, and undo themselves.</p>
   </div></div>
 </section>
 
@@ -256,13 +256,13 @@ footer{border-top:2px solid #111;padding:20px max(5vw,16px);font-size:14px;color
     <div class="kicker">Working prototype</div>
     <h2>Try it as a student, then as the designer</h2>
     <div class="steps">
-      <div class="step"><b>1 · Student</b><p>Five timed tasks on a course page. After each one, the page highlights what it assumed and asks if you want that part changed.</p></div>
-      <div class="step"><b>2 · Designer</b><p>Run the Assumption X-ray on the same page. Click each assumption and decide: fix it for everyone, let students adapt, or keep it.</p></div>
-      <div class="step"><b>3 · Preview</b><p>Play the rounds again under your own design and compare it with what you chose as a student.</p></div>
+      <div class="step"><b>1 · Student</b><p>Five timed tasks on a course page. After each one, see what the page assumed and your mouse path, then ADAPT it and try again.</p></div>
+      <div class="step"><b>2 · Designer</b><p>Design a Calendar page with what you learned: contrast, text size, labels, button size, time. Fix each assumption for everyone, or let students ADAPT it.</p></div>
+      <div class="step"><b>3 · Preview</b><p>Try your design as a student, see your score and what it still assumes, then design again.</p></div>
     </div>
     <div class="frame"><iframe src="prototype.html" title="ADAPT working prototype" loading="lazy"></iframe></div>
     <div class="links" style="margin-top:14px"><a href="prototype.html" target="_blank" rel="noopener">Open the prototype on its own</a></div>
-    <p class="kicker" style="margin-top:10px">Presenting: turn on "What the page notices" in the prototype's toolbar to show the signals live.</p>
+    
   </div></div>
 </section>
 
@@ -286,6 +286,11 @@ footer{border-top:2px solid #111;padding:20px max(5vw,16px);font-size:14px;color
         <p>A course home page and a ticket checkout. The X-ray labels what each part assumes. Clicking a label adapts that part in place, clicking again undoes it, and Reset returns to the original.</p>
         <div class="shots one"><img src="img/r/r2-course.webp" alt="Course home page with yellow Assumes labels on the icons, announcement, modules, and to-do list" loading="lazy"><img src="img/r/r2-box-office.webp" alt="Ticket seat map with yellow Assumes labels on the seats, timer, fees, and seat legend" loading="lazy"></div>
         <div class="links"><a href="https://alisafukuda.github.io/adapt/course-page.html" target="_blank" rel="noopener">Course page X-ray</a><a href="https://alisafukuda.github.io/adapt/box-office.html" target="_blank" rel="noopener">Box office X-ray</a></div></div></div>
+      <div class="ver"><div class="v">Round 3<small>Peer feedback</small></div><div>
+        <h3>From a set path to ADAPT and try again</h3>
+        <p>Before: five timed rounds, each revealing one assumption, and a designer X-ray on the same page. Peers found it text-heavy and too fixed, and the designer view repeated the student view.</p>
+        <ul class="goals"><li>Pick one or more ADAPTs, then try again or move on</li><li>Tracking shown as time, misses, and mouse path</li><li>Report compares your path before and after ADAPT</li><li>Designer view: design a new Calendar page step by step, then preview it as a student</li></ul>
+        <div class="shots"><img src="img/r/r3-student.webp" alt="Student view after a task: stats, ADAPT options, and Try again or Next task" loading="lazy"><img src="img/r/r3-designer.webp" alt="Designer view: a step card beside the highlighted part of a calendar page" loading="lazy"></div></div></div>
     </div>
   </div></div>
 </section>
